@@ -82,6 +82,11 @@ Como o portal não possui API pública nem documentação, o mapeamento foi feit
 
 ### Comandos úteis
 
+* **Executar a suíte de testes automatizados:**
+  ```bash
+  docker compose exec backend python -m pytest -v
+  ```
+
 * **Reiniciar os serviços mantendo os dados do banco:**
   ```bash
   docker compose down
@@ -100,11 +105,17 @@ Como o portal não possui API pública nem documentação, o mapeamento foi feit
   docker compose logs -f collector
   ```
 
-## 5. O que Ficou de Fora e Melhorias Futuras
+## 5. Testes Automatizados
+
+O projeto conta com testes automatizados em `pytest` utilizando *mocks* (sem depender da disponibilidade do portal externo nem alterar o banco local):
+
+- **Endpoints do FastAPI (`backend/tests/test_api.py`):** Valida `/api/status`, `/api/entregas` (paginação e filtros) e `/api/entregas/{codigo_rastreio}` (`200` com ocorrências e `404`).
+- **Coletor (`backend/tests/test_collector.py`):** Valida renovação automática de token em `401`, *fallback* para login em `403`, respeito ao `Retry-After` em `429`, *backoff* exponencial em `500`/`503`, exceção após esgotar tentativas, captura de campos novos em `extra_data`, persistência de ocorrências e parada antecipada no modo incremental.
+
+## 6. O que Ficou de Fora e Melhorias Futuras
 
 Com mais tempo, os próximos passos seriam:
 
-* **Testes automatizados:** Testes unitários e de integração para o parser do coletor (simulando respostas `401`, `429`, `500` e campos novos) e para os endpoints do FastAPI.
 * **Migrações versionadas:** Substituir o `init.sql` por **Alembic** para gerenciar evoluções do schema em produção.
 * **Observabilidade:** Adicionar métricas estruturadas (ex.: tempo por ciclo, taxa de erros do portal, entregas atualizadas por minuto) e um endpoint `/health` para monitoramento dos containers.
 * **Painel de indicadores:** Exibir métricas calculadas localmente a partir da base (taxa de pontualidade, volume por status e por UF).

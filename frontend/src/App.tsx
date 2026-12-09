@@ -27,7 +27,7 @@ interface Delivery {
   entregue_em: string | null
   criado_em: string
   atualizado_em: string
-  extra_data?: Record<string, unknown>
+  extra_data?: Record<string, unknown> | null
   ocorrencias?: Occurrence[]
 }
 
@@ -60,6 +60,17 @@ function formatDate(iso: string | null) {
 function formatMoney(val: number | null) {
   if (val === null || val === undefined) return '—'
   return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
+function formatExtraKey(key: string) {
+  const formatted = key.replace(/_/g, ' ')
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1)
+}
+
+function formatExtraValue(value: unknown) {
+  if (value === null || value === undefined || value === '') return '—'
+  if (typeof value === 'object') return JSON.stringify(value)
+  return String(value)
 }
 
 export default function App() {
@@ -256,7 +267,18 @@ export default function App() {
                   <div><strong>Criado em:</strong> {formatDateTime(selected.criado_em)}</div>
                   <div><strong>Atualizado em:</strong> {formatDateTime(selected.atualizado_em)}</div>
                 </div>
-
+                {selected.extra_data && Object.keys(selected.extra_data).length > 0 && (
+                <>
+                    <h3>Informações Adicionais</h3>
+                    <div className="detail-grid">
+                    {Object.entries(selected.extra_data).map(([key, value]) => (
+                        <div key={key}>
+                        <strong>{formatExtraKey(key)}:</strong> {formatExtraValue(value)}
+                        </div>
+                    ))}
+                    </div>
+                </>
+                )}
                 <h3>Histórico de Ocorrências</h3>
                 <ul className="timeline">
                   {(selected.ocorrencias || []).map((oc, idx) => (
